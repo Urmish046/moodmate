@@ -1,4 +1,3 @@
-# Versions Step 7 mein pin hongi (Colab par pip freeze se)
 numpy
 pandas
 scikit-learn
@@ -10,4 +9,3 @@ opencv-python-headless
 tensorflow
 torch
 transformers
-datasets
