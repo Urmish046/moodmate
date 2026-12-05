@@ -1,0 +1,29 @@
+seed: 42
+
+face:
+  raw_dir: data/fer2013
+  classes: [angry, disgust, fear, happy, neutral, sad, surprise]
+  val_fraction: 0.15
+  stored_size: 48
+  input_size: 96
+  batch_size: 64
+  epochs_stage1: 10
+  epochs_stage2: 30
+  lr_stage1: 1.0e-3
+  lr_stage2: 1.0e-5
+  patience: 6
+
+text:
+  classes: [sadness, joy, love, anger, fear, surprise]
+  max_len: 64
+  batch_size: 32
+  epochs: 10
+  lr_rnn: 1.0e-3
+  lr_transformer: 2.0e-5
+  patience: 3
+
+paths:
+  preprocessors: saved_models/preprocessors
+  baselines: saved_models/baselines
+  manifest: saved_models/weights_manifest.json
+  probs: experiments/test_probs
