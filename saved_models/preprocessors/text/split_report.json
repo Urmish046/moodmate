@@ -1,0 +1,38 @@
+{
+  "duplicates_removed": 52,
+  "n_total": 19948,
+  "vocab_size": 6770,
+  "train": {
+    "n": 13962,
+    "class_counts": {
+      "sadness": 4055,
+      "joy": 4717,
+      "love": 1140,
+      "anger": 1892,
+      "fear": 1658,
+      "surprise": 500
+    }
+  },
+  "val": {
+    "n": 2993,
+    "class_counts": {
+      "sadness": 869,
+      "joy": 1011,
+      "love": 245,
+      "anger": 405,
+      "fear": 356,
+      "surprise": 107
+    }
+  },
+  "test": {
+    "n": 2993,
+    "class_counts": {
+      "sadness": 869,
+      "joy": 1011,
+      "love": 245,
+      "anger": 406,
+      "fear": 355,
+      "surprise": 107
+    }
+  }
+}
