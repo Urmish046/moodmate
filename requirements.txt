@@ -9,3 +9,4 @@ opencv-python-headless
 tensorflow
 torch
 transformers
+datasets

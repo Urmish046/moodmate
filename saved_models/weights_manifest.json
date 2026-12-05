@@ -1,0 +1,10 @@
+{
+  "bilstm": {
+    "filename": "saved_models/baselines/text/bilstm_best.pt",
+    "params": 1132294,
+    "size_mb": 4.532,
+    "framework": "pytorch",
+    "best_val_epoch": 17,
+    "best_val_macro_f1": 0.8959
+  }
+}
