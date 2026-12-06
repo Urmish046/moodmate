@@ -100,5 +100,5 @@
   "evaluation_device": "cuda",
   "gpu_name": "Tesla T4",
   "params_m": 1.132294,
-  "latency_ms_per_sample": 1.2800477800010412
+  "latency_ms_per_sample": 1.0498840899890638
 }

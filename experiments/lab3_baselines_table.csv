@@ -1,4 +1,4 @@
 model,accuracy,precision_macro,recall_macro,f1_macro,precision_weighted,recall_weighted,f1_weighted,roc_auc_macro_ovr,pr_auc_macro,params_m,latency_ms_per_sample
 mobilenetv2,0.6087,0.5833,0.5646,0.5716,0.6048,0.6087,0.6054,0.8927,0.6216,2.2328,7.2566
 roberta,0.9322,0.9387,0.8684,0.8954,0.9337,0.9322,0.9301,0.9962,0.9751,124.6502,9.4885
-bilstm,0.9322,0.9057,0.9017,0.9035,0.932,0.9322,0.932,0.996,0.9677,1.1323,1.28
+bilstm,0.9322,0.9057,0.9017,0.9035,0.932,0.9322,0.932,0.996,0.9677,1.1323,1.0499
