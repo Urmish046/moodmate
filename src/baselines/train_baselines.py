@@ -41,12 +41,12 @@ def predict(model, loader, device):
     return torch.cat(ys).numpy(), torch.cat(ps).numpy()
 
 
-def fit(model, train_dl, val_dl, device, ckpt_path, epochs, lr, patience, extra_meta=None):
+def fit(model, train_dl, val_dl, device, ckpt_path, epochs, lr, patience, extra_meta=None, best_f1_init=-1.0):
     model.to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=lr)
     loss_fn = nn.CrossEntropyLoss()
     hist = {"train_loss": [], "val_acc": [], "val_macro_f1": []}
-    best_f1, best_ep, bad = -1.0, 0, 0
+    best_f1, best_ep, bad = best_f1_init, 0, 0
     ckpt_path = Path(ckpt_path); ckpt_path.parent.mkdir(parents=True, exist_ok=True)
 
     for ep in range(1, epochs + 1):
@@ -122,6 +122,40 @@ def train_roberta(cfg, device):
 
 
 MODELS["roberta"] = train_roberta
+
+
+def train_densenet(cfg, device):
+    from src.face_pipeline import get_face_loaders
+    from src.baselines.face.densenet121 import build_densenet121, set_backbone_trainable
+    fc = cfg["face"]
+    train_dl, val_dl, test_dl, names = get_face_loaders(cfg)
+    model = build_densenet121(num_classes=len(names)).to(device)
+    ckpt = Path("saved_models/baselines/face/densenet121_best.pt")
+    meta = {"num_classes": len(names), "arch": "densenet121"}
+
+    # Stage 1: backbone frozen, train the new head only
+    set_backbone_trainable(model, False)
+    h1, ep1, f1_1 = fit(model, train_dl, val_dl, device, ckpt,
+                        epochs=fc["epochs_stage1"], lr=fc["lr_stage1"],
+                        patience=fc["patience"], extra_meta=meta)
+
+    # Stage 2: reload best stage-1 weights, unfreeze everything, low lr
+    model.load_state_dict(torch.load(ckpt, map_location=device)["state_dict"])
+    set_backbone_trainable(model, True)
+    h2, ep2, f1_2 = fit(model, train_dl, val_dl, device, ckpt,
+                        epochs=fc["epochs_stage2"], lr=fc["lr_stage2"],
+                        patience=fc["patience"], extra_meta=meta, best_f1_init=f1_1)
+
+    if f1_2 > f1_1:      # stage 2 improved and overwrote the checkpoint
+        best_ep, best_f1 = len(h1["train_loss"]) + ep2, f1_2
+    else:                # stage 2 never beat stage 1; checkpoint is still stage 1
+        best_ep, best_f1 = ep1, f1_1
+    hist = {k: h1[k] + h2[k] for k in h1}
+    update_manifest("densenet121", ckpt, model, best_ep, best_f1)
+    save_curves("densenet121", hist)
+
+
+MODELS["densenet121"] = train_densenet
 
 
 if __name__ == "__main__":
