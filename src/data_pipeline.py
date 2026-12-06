@@ -1,5 +1,5 @@
 """M1: Leakage-free data pipeline (text + face branches)."""
-import argparse, json, re
+import argparse, hashlib, json, re
 from collections import Counter
 from pathlib import Path
 
@@ -25,6 +25,8 @@ def load_text_dataframe():
                    ignore_index=True)
     df["text"] = df["text"].str.strip()
     n0 = len(df)
+    conflicts = df.groupby("text")["label"].nunique()
+    print("Same text, conflicting labels:", int((conflicts > 1).sum()))
     df = df.drop_duplicates(subset="text", keep="first").reset_index(drop=True)
     return df, names, n0 - len(df)
 
@@ -55,12 +57,25 @@ def encode(text, vocab, max_len=64):
     return ids + [0] * (max_len - len(ids))
 
 
+def text_dataset_fingerprint(df):
+    return hashlib.sha256(df[["text", "label"]].to_csv(index=False).encode()).hexdigest()
+
+
+def validate_splits(tr, va, te, n_total):
+    for name, ix in (("train", tr), ("val", va), ("test", te)):
+        ix = np.asarray(ix)
+        if len(ix) != len(np.unique(ix)) or ix.min() < 0 or ix.max() >= n_total:
+            raise ValueError(f"Bad indices in {name}")
+    allix = np.concatenate([tr, va, te])
+    if len(allix) != n_total or not np.array_equal(np.sort(allix), np.arange(n_total)):
+        raise ValueError("Splits do not cover the dataset exactly once")
+
+
 def run_text(cfg, force=False):
     tcfg = cfg.get("text", {})
     seed = cfg.get("seed", 42)
     val_frac = tcfg.get("val_fraction", 0.15)
     test_frac = tcfg.get("test_fraction", 0.15)
-    max_len = tcfg.get("max_len", 64)
     max_vocab = tcfg.get("max_vocab", 20000)
 
     TEXT_PRE_DIR.mkdir(parents=True, exist_ok=True)
@@ -68,24 +83,39 @@ def run_text(cfg, force=False):
 
     df, names, n_dup = load_text_dataframe()
     labels = df["label"].values
+    dataset_hash = text_dataset_fingerprint(df)
 
     if idx_path.exists() and not force:
         print("Split indices already exist -> loading (test set locked).")
         sp = json.load(open(idx_path))
+        if sp["n_total"] != len(df):
+            raise ValueError("Dataset size changed")
+        if sp.get("dataset_sha256") and sp["dataset_sha256"] != dataset_hash:
+            raise ValueError("Dataset content changed")
+        if not sp.get("dataset_sha256"):
+            sp["dataset_sha256"] = dataset_hash
+            json.dump(sp, open(idx_path, "w"))
         tr, va, te = (np.array(sp[k]) for k in ("train", "val", "test"))
     else:
         tr, va, te = make_splits(labels, seed, val_frac, test_frac)
-        json.dump({"seed": seed, "n_total": len(df),
+        json.dump({"seed": seed, "n_total": len(df), "dataset_sha256": dataset_hash,
                    "train": tr.tolist(), "val": va.tolist(), "test": te.tolist()},
                   open(idx_path, "w"))
 
     # leakage checks
+    validate_splits(tr, va, te, len(df))
     assert not (set(tr) & set(va)) and not (set(tr) & set(te)) and not (set(va) & set(te))
     txt = lambda ix: set(df.loc[ix, "text"])
     assert not (txt(tr) & txt(te)) and not (txt(tr) & txt(va)) and not (txt(va) & txt(te))
 
-    vocab = build_vocab(df.loc[tr, "text"], max_vocab=max_vocab)
-    json.dump(vocab, open(TEXT_PRE_DIR / "vocab.json", "w"))
+    vocab_path = TEXT_PRE_DIR / "vocab.json"
+    if vocab_path.exists():
+        vocab = {w: int(i) for w, i in json.load(open(vocab_path)).items()}
+        print("Loaded locked vocabulary")
+    else:
+        vocab = build_vocab(df.loc[tr, "text"], max_vocab=max_vocab)
+        json.dump(vocab, open(vocab_path, "w"))
+        print("Created and saved vocabulary")
     json.dump({i: n for i, n in enumerate(names)}, open(TEXT_PRE_DIR / "class_map.json", "w"))
 
     report = {"duplicates_removed": int(n_dup), "n_total": len(df), "vocab_size": len(vocab)}

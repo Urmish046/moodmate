@@ -37,7 +37,9 @@ def _with_matching_head(make_backbone, in_features, num_classes, state):
 
 def build_bilstm(meta, state=None):
     from src.baselines.text.bilstm import BiLSTMClassifier
-    return BiLSTMClassifier(meta["vocab_size"], num_classes=meta["num_classes"])
+    return BiLSTMClassifier(meta["vocab_size"], num_classes=meta["num_classes"],
+                            emb_dim=meta.get("emb_dim", 128), hidden=meta.get("hidden", 128),
+                            dropout=meta.get("dropout", 0.3))
 
 
 def build_roberta(meta, state=None):
@@ -72,7 +74,7 @@ def main():
             failed += 1
             continue
         try:
-            ck = torch.load(path, map_location=device)
+            ck = torch.load(path, map_location=device, weights_only=False)
             if name not in BUILDERS:
                 print(f"[LOADED] {name}: checkpoint opens, builder not registered yet")
                 continue
@@ -83,7 +85,9 @@ def main():
             model.load_state_dict(state)
             n = sum(p.numel() for p in model.parameters())
             ok = (n == info["params"])
-            print(f"[{'OK' if ok else 'WARN'}] {name}: {n/1e6:.3f} M params "
+            if not ok:
+                failed += 1
+            print(f"[{'OK' if ok else 'FAIL'}] {name}: {n/1e6:.3f} M params "
                   f"(manifest {info['params']/1e6:.3f} M), {path.stat().st_size/1e6:.1f} MB, "
                   f"best val epoch {info['best_val_epoch']}")
         except Exception as e:

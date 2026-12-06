@@ -102,6 +102,8 @@ def evaluate_model(name, model, loader, device, class_names, example_input,
     y_true, y_prob = collect_probs(model, loader, device, logits_fn)
     res = compute_metrics(y_true, y_prob, class_names)
     res["model"] = name
+    res["evaluation_device"] = str(device)
+    res["gpu_name"] = torch.cuda.get_device_name(device) if device.type == "cuda" else "CPU"
     res["params_m"] = sum(p.numel() for p in model.parameters()) / 1e6
     res["latency_ms_per_sample"] = measure_latency_ms(model, example_input, device, logits_fn=logits_fn)
     plot_confusion_matrix(res["confusion_matrix"], class_names,
