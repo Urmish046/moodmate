@@ -28,3 +28,10 @@ paths:
   baselines: saved_models/baselines
   manifest: saved_models/weights_manifest.json
   probs: experiments/test_probs
+
+roberta:
+  batch_size: 32
+  epochs: 5
+  lr: 2.0e-5
+  patience: 2
+  max_len: 64

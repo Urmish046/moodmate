@@ -14,5 +14,13 @@
     "framework": "pytorch",
     "best_val_epoch": 40,
     "best_val_macro_f1": 0.5736
+  },
+  "roberta": {
+    "filename": "saved_models/baselines/text/roberta_best.pt",
+    "params": 124650246,
+    "size_mb": 498.687,
+    "framework": "pytorch",
+    "best_val_epoch": 3,
+    "best_val_macro_f1": 0.9127
   }
 }
