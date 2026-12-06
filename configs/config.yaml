@@ -4,6 +4,7 @@ face:
   raw_dir: data/fer2013
   classes: [angry, disgust, fear, happy, neutral, sad, surprise]
   val_fraction: 0.15
+  test_fraction: 0.15      
   stored_size: 48
   input_size: 96
   batch_size: 64
