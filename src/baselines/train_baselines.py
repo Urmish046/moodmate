@@ -116,6 +116,14 @@ def train_bilstm(cfg, device):
 # Teammates: add your own function above and register it here.
 MODELS = {"bilstm": train_bilstm}
 
+def train_roberta(cfg, device):
+    from src.baselines.text.roberta import train_roberta as _run
+    _run(cfg, device)
+
+
+MODELS["roberta"] = train_roberta
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True, choices=list(MODELS))
