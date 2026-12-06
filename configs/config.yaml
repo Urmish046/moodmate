@@ -9,7 +9,7 @@ face:
   input_size: 96
   batch_size: 64
   epochs_stage1: 10
-  epochs_stage2: 30
+  epochs_stage2: 50
   lr_stage1: 1.0e-3
   lr_stage2: 1.0e-4
   patience: 6
