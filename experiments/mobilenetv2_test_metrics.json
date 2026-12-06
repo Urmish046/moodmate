@@ -118,6 +118,8 @@
     ]
   ],
   "model": "mobilenetv2",
+  "evaluation_device": "cuda",
+  "gpu_name": "Tesla T4",
   "params_m": 2.232839,
-  "latency_ms_per_sample": 7.25661159000083
+  "latency_ms_per_sample": 4.938457619991823
 }
