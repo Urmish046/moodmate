@@ -97,6 +97,8 @@
     ]
   ],
   "model": "roberta",
+  "evaluation_device": "cuda",
+  "gpu_name": "Tesla T4",
   "params_m": 124.650246,
-  "latency_ms_per_sample": 9.488542529998085
+  "latency_ms_per_sample": 9.203890900007536
 }
