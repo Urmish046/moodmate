@@ -4,7 +4,7 @@ face:
   raw_dir: data/fer2013
   classes: [angry, disgust, fear, happy, neutral, sad, surprise]
   val_fraction: 0.15
-  test_fraction: 0.15      
+  test_fraction: 0.15
   stored_size: 48
   input_size: 96
   batch_size: 64
@@ -17,17 +17,18 @@ face:
 text:
   classes: [sadness, joy, love, anger, fear, surprise]
   max_len: 64
-  batch_size: 32
-  epochs: 10
-  lr_rnn: 1.0e-3
-  lr_transformer: 2.0e-5
-  patience: 3
+  max_vocab: 20000
+  val_fraction: 0.15
+  test_fraction: 0.15
 
-paths:
-  preprocessors: saved_models/preprocessors
-  baselines: saved_models/baselines
-  manifest: saved_models/weights_manifest.json
-  probs: experiments/test_probs
+bilstm:
+  batch_size: 64
+  epochs: 20
+  lr: 1.0e-3
+  patience: 4
+  emb_dim: 128
+  hidden: 128
+  dropout: 0.3
 
 roberta:
   batch_size: 32
@@ -35,3 +36,9 @@ roberta:
   lr: 2.0e-5
   patience: 2
   max_len: 64
+
+paths:
+  preprocessors: saved_models/preprocessors
+  baselines: saved_models/baselines
+  manifest: saved_models/weights_manifest.json
+  probs: experiments/test_probs

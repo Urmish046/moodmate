@@ -103,7 +103,9 @@ def train_bilstm(cfg, device):
     from src.baselines.text.bilstm import BiLSTMClassifier
     bcfg = cfg.get("bilstm", {})
     train_dl, val_dl, test_dl, vocab, names = build_text_loaders(cfg, bcfg.get("batch_size", 64))
-    model = BiLSTMClassifier(len(vocab), num_classes=len(names))
+    model = BiLSTMClassifier(len(vocab), num_classes=len(names),
+                             emb_dim=bcfg.get("emb_dim", 128), hidden=bcfg.get("hidden", 128),
+                             dropout=bcfg.get("dropout", 0.3))
     ckpt = Path("saved_models/baselines/text/bilstm_best.pt")
     meta = {"vocab_size": len(vocab), "num_classes": len(names)}
     hist, ep, f1 = fit(model, train_dl, val_dl, device, ckpt,
