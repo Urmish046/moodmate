@@ -1,0 +1,6 @@
+{
+  "roberta": {
+    "path": "saved_models/baselines/text/roberta_best.pt",
+    "drive_id": "10K7_5hld7NAHB763sVf4K52jTZ8ZSmVf"
+  }
+}
