@@ -22,5 +22,13 @@
     "framework": "pytorch",
     "best_val_epoch": 3,
     "best_val_macro_f1": 0.9127
+  },
+  "densenet121": {
+    "filename": "saved_models/baselines/face/densenet121_best.pt",
+    "params": 6961031,
+    "size_mb": 28.456,
+    "framework": "pytorch",
+    "best_val_epoch": 27,
+    "best_val_macro_f1": 0.6611
   }
 }
