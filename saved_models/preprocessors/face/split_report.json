@@ -1,0 +1,31 @@
+{
+  "n_total": 35887,
+  "seed": 42,
+  "train": {
+    "angry": 3467,
+    "disgust": 383,
+    "fear": 3585,
+    "happy": 6292,
+    "neutral": 4338,
+    "sad": 4253,
+    "surprise": 2802
+  },
+  "val": {
+    "angry": 743,
+    "disgust": 82,
+    "fear": 768,
+    "happy": 1348,
+    "neutral": 930,
+    "sad": 912,
+    "surprise": 600
+  },
+  "test": {
+    "angry": 743,
+    "disgust": 82,
+    "fear": 768,
+    "happy": 1349,
+    "neutral": 930,
+    "sad": 912,
+    "surprise": 600
+  }
+}

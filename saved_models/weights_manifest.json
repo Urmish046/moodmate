@@ -6,5 +6,13 @@
     "framework": "pytorch",
     "best_val_epoch": 17,
     "best_val_macro_f1": 0.8959
+  },
+  "mobilenetv2": {
+    "filename": "saved_models/baselines/face/mobilenetv2_best.pt",
+    "params": 2232839,
+    "size_mb": 9.18,
+    "framework": "pytorch",
+    "best_val_epoch": 40,
+    "best_val_macro_f1": 0.5736
   }
 }
