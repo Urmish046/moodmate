@@ -1,4 +1,4 @@
-"""M1: Leakage-free data pipeline (text branch). Face branch is added later."""
+"""M1: Leakage-free data pipeline (text + face branches)."""
 import argparse, json, re
 from collections import Counter
 from pathlib import Path
@@ -103,9 +103,20 @@ def get_text_splits(cfg=None):
     return run_text(cfg, force=False)
 
 
+def run_face_branch(cfg, force=False):
+    """Face split and loaders live in src/face_pipeline.py; this is the single entry point."""
+    from src.face_pipeline import run_face
+    return run_face(cfg, force=force)
+
+
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--branch", default="text", choices=["text"])
-    ap.add_argument("--force", action="store_true")
+    ap = argparse.ArgumentParser(description="MoodMate leakage-free data pipeline")
+    ap.add_argument("--branch", default="text", choices=["text", "face", "all"])
+    ap.add_argument("--force", action="store_true",
+                    help="DANGER: regenerates split indices (changes the locked test set)")
     args = ap.parse_args()
-    run_text(load_config(), force=args.force)
+    cfg = load_config()
+    if args.branch in ("text", "all"):
+        run_text(cfg, force=args.force)
+    if args.branch in ("face", "all"):
+        run_face_branch(cfg, force=args.force)
