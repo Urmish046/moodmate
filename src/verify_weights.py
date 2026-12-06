@@ -4,22 +4,61 @@ import sys
 from pathlib import Path
 
 import torch
+import torch.nn as nn
 
 MANIFEST = Path("saved_models/weights_manifest.json")
+FACE_MODELS = {"mobilenetv2", "densenet121"}
 
 
-def build_bilstm(meta):
+def _strip_prefix(state):
+    """Drop a wrapper prefix (e.g. 'backbone.') before torchvision key names."""
+    out = {}
+    for k, v in state.items():
+        for a in ("features.", "classifier."):
+            i = k.find(a)
+            if i > 0:
+                k = k[i:]
+                break
+        out[k] = v
+    return out
+
+
+def _with_matching_head(make_backbone, in_features, num_classes, state):
+    heads = [lambda: nn.Sequential(nn.Dropout(0.2), nn.Linear(in_features, num_classes)),
+             lambda: nn.Linear(in_features, num_classes)]
+    keys = set(state.keys()) if state else set()
+    for make_head in heads:
+        m = make_backbone()
+        m.classifier = make_head()
+        if not keys or set(m.state_dict().keys()) == keys:
+            return m
+    raise RuntimeError("no classifier layout matches checkpoint keys, e.g. " + str(sorted(keys)[-3:]))
+
+
+def build_bilstm(meta, state=None):
     from src.baselines.text.bilstm import BiLSTMClassifier
     return BiLSTMClassifier(meta["vocab_size"], num_classes=meta["num_classes"])
 
 
-def build_roberta(meta):
+def build_roberta(meta, state=None):
     from src.baselines.text.roberta import HFWrapper
     return HFWrapper(meta["hf_name"], num_classes=meta["num_classes"], pretrained=False)
 
 
-# Face models: C and D add their builders here (mobilenetv2, densenet121).
-BUILDERS = {"bilstm": build_bilstm, "roberta": build_roberta}
+def build_mobilenetv2(meta, state=None):
+    from torchvision.models import mobilenet_v2
+    return _with_matching_head(lambda: mobilenet_v2(weights=None), 1280,
+                               meta.get("num_classes", 7), state)
+
+
+def build_densenet121(meta, state=None):
+    from torchvision.models import densenet121
+    return _with_matching_head(lambda: densenet121(weights=None), 1024,
+                               meta.get("num_classes", 7), state)
+
+
+BUILDERS = {"bilstm": build_bilstm, "roberta": build_roberta,
+            "mobilenetv2": build_mobilenetv2, "densenet121": build_densenet121}
 
 
 def main():
@@ -37,8 +76,11 @@ def main():
             if name not in BUILDERS:
                 print(f"[LOADED] {name}: checkpoint opens, builder not registered yet")
                 continue
-            model = BUILDERS[name](ck.get("meta", {}))
-            model.load_state_dict(ck["state_dict"])
+            state = ck["state_dict"]
+            if name in FACE_MODELS:
+                state = _strip_prefix(state)
+            model = BUILDERS[name](ck.get("meta", {}), state)
+            model.load_state_dict(state)
             n = sum(p.numel() for p in model.parameters())
             ok = (n == info["params"])
             print(f"[{'OK' if ok else 'WARN'}] {name}: {n/1e6:.3f} M params "
