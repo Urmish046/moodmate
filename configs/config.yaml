@@ -11,7 +11,7 @@ face:
   epochs_stage1: 10
   epochs_stage2: 30
   lr_stage1: 1.0e-3
-  lr_stage2: 1.0e-5
+  lr_stage2: 1.0e-4
   patience: 6
 
 text:
