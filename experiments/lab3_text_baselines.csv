@@ -1,0 +1,3 @@
+model,accuracy,macro_precision,macro_recall,macro_f1,params,latency_ms
+BiLSTM (Lab 3),0.932,0.9,0.9017,0.9035,1.132,1.051
+RoBERTa (Lab 3),0.9322,0.9387,0.8684,0.8954,124.65,9.204
