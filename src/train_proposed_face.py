@@ -65,7 +65,7 @@ def main(a):
     e1 = a.epochs1 or fc.get("epochs_stage1", 10)
     e2 = a.epochs2 or fc.get("epochs_stage2", 30)
     lr1, lr2 = fc.get("lr_stage1", 1e-3), fc.get("lr_stage2", 1e-4)
-    pat = fc.get("patience", 6)
+    pat = a.patience or fc.get("patience", 6)
 
     cfg = dict(use_cbam=bool(a.use_cbam), use_multiscale=bool(a.use_multiscale))
     model = ProposedFaceNet(num_classes=len(names), pretrained=True, **cfg).to(device)
@@ -73,7 +73,8 @@ def main(a):
     if a.loss == "focal":
         labels = torch.cat([y for _, y in train_dl])      # sirf train labels
         cnt = torch.bincount(labels, minlength=len(names)).float()
-        crit = FocalLoss(2.0, (cnt.sum() / (len(names) * cnt)).to(device))
+        cw = (cnt.sum() / (len(names) * cnt)) ** a.cw_power
+        crit = FocalLoss(a.gamma, cw.to(device))
     else:
         crit = nn.CrossEntropyLoss()
 
@@ -99,9 +100,12 @@ def main(a):
     res["latency_ms_per_sample"] = measure_latency_ms(
         model, torch.randn(1, 3, 96, 96).to(device), device)
     res["val_macro_f1"], res["variant"] = best["f1"], a.variant
+    res["recipe"] = dict(loss=a.loss, gamma=a.gamma, cw_power=a.cw_power, patience=pat,
+                         use_cbam=cfg["use_cbam"], use_multiscale=cfg["use_multiscale"])
     out.with_suffix(".json").write_text(json.dumps(res, indent=2))
     print({k: round(res[k], 4) for k in
-           ("accuracy", "f1_macro", "hard_class_recall", "fear_f1", "disgust_recall")})
+           ("val_macro_f1", "accuracy", "f1_macro", "hard_class_recall",
+            "fear_f1", "disgust_recall")})
 
 
 if __name__ == "__main__":
@@ -109,7 +113,10 @@ if __name__ == "__main__":
     ap.add_argument("--use_cbam", type=int, default=1)
     ap.add_argument("--use_multiscale", type=int, default=1)
     ap.add_argument("--loss", choices=["focal", "ce"], default="focal")
-    ap.add_argument("--epochs1", type=int, default=0)   # 0 = config.yaml ki value
+    ap.add_argument("--gamma", type=float, default=2.0)
+    ap.add_argument("--cw_power", type=float, default=1.0)  # 1.0 = purane full weights, 0.5 = halke
+    ap.add_argument("--patience", type=int, default=0)      # 0 = config.yaml ki value
+    ap.add_argument("--epochs1", type=int, default=0)       # 0 = config.yaml ki value
     ap.add_argument("--epochs2", type=int, default=0)
     ap.add_argument("--variant", default="A_full")
     ap.add_argument("--out", default="saved_models/proposed/face/best_model.pt")
