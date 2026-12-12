@@ -115,6 +115,12 @@ class ModelPredictor:
                 "probabilities": {c: float(p) for c, p in zip(self.classes, probs.tolist())}}
 
 
+def get_registry(**kwargs):
+    """Single entry point for the web app: text + face, proposed + baselines."""
+    from src.registry import ModelRegistry  # imported here to avoid a circular import
+    return ModelRegistry(**kwargs)
+
+
 def main():
     ap = argparse.ArgumentParser(description="Predict a facial expression from one image (saved weights only).")
     ap.add_argument("--image", required=True)

@@ -8,7 +8,7 @@ import torch.nn as nn
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-MODULE = "src.member_b_model"
+MODULE = "src.enhanced_bilstm"
 MODEL_CLASS_NAME = "EnhancedBiLSTM"
 
 MEMBER_A_CKPT = Path(
