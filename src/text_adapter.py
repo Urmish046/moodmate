@@ -45,25 +45,31 @@ def load_state(path):
     raise ValueError(f"Checkpoint format samajh nahi aaya: {path}")
 
 
+import glob
+import numpy as np
+
+
+def _find_raw_glove():
+    for pattern in ("saved_models/**/glove_100d*.npy", "**/glove_100d*.npy"):
+        hits = [h for h in sorted(glob.glob(pattern, recursive=True)) if ".git/" not in h]
+        if hits:
+            return Path(hits[0])
+    return None
+
+
 def get_embedding(vocab_size):
+    """Raw GloVe matrix (glove_100d.npy), NOT Member A's trained embedding."""
     if vocab_size in _emb_cache:
         return _emb_cache[vocab_size]
-
-    emb = None
-
-    if MEMBER_A_CKPT.exists():
-        for k, v in load_state(MEMBER_A_CKPT).items():
-            if (
-                "embed" in k.lower()
-                and torch.is_tensor(v)
-                and v.dim() == 2
-                and v.shape[0] == vocab_size
-            ):
-                emb = v.float()
-                break
-
-    _emb_cache[vocab_size] = emb
-    return emb
+    path = _find_raw_glove()
+    if path is None:
+        raise FileNotFoundError("glove_100d.npy nahi mili")
+    mat = torch.tensor(np.load(path), dtype=torch.float32)
+    if mat.dim() != 2 or mat.shape[0] != vocab_size:
+        raise ValueError(f"{path} ki shape {tuple(mat.shape)} vocab_size {vocab_size} se match nahi karti")
+    print(f"Raw GloVe matrix: {path} {tuple(mat.shape)}")
+    _emb_cache[vocab_size] = mat
+    return mat
 
 
 def build_model(
