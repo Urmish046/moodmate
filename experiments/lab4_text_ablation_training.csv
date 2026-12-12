@@ -1,5 +1,5 @@
 variant,attention,residual,weighted_loss,best_epoch,val_macro_f1,train_seconds
-A_full,True,True,True,15,0.9179529290921691,83.2729594707489
-B_no_attention,False,True,True,9,0.9021311435536398,60.63442611694336
-C_no_residual,True,False,True,9,0.9080744673634779,60.21286487579346
-D_no_weighted_loss,True,True,False,4,0.9142080510293531,37.84435439109802
+A_full,True,True,True,23,0.918653615271551,112.28338265419006
+B_no_attention,False,True,True,16,0.8984009641091558,81.46795392036438
+C_no_residual,True,False,True,11,0.9106953761701728,69.71281576156616
+D_no_weighted_loss,True,True,False,10,0.9145237584245817,66.17075943946838
