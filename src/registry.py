@@ -8,6 +8,7 @@ import torch
 from torchvision import transforms
 from PIL import UnidentifiedImageError
 
+from src.face_detect import prepare_face
 from src.inference import DEFAULT_WEIGHTS, PRE_DIR as FACE_PRE_DIR, ModelPredictor
 from src.text_inference import WEIGHTS as TEXT_WEIGHTS, InputError, TextPredictor
 from src.verify_weights import BUILDERS, _strip_prefix
@@ -91,9 +92,11 @@ class ModelRegistry:
             img = predictor._to_pil(raw_input)
         except (UnidentifiedImageError, OSError, TypeError, ValueError):
             raise InputError("Could not read this file. Please upload a valid JPG or PNG image.")
+        img, warnings = prepare_face(img)  # raises InputError("No face detected...")
         res = predictor.predict(img, explain=True)  # Grad-CAM also carries the probabilities
         probs = res["explanation"]["probabilities"]
+        low = res["confidence"] < self.low_conf
         return {"model": name, "prediction": res["prediction"], "confidence": res["confidence"],
-                "low_confidence": res["confidence"] < self.low_conf,
-                "latency_ms": res["latency_ms"], "probabilities": probs, "warnings": [],
+                "low_confidence": low,
+                "latency_ms": res["latency_ms"], "probabilities": probs, "warnings": warnings,
                 "explanation": res["explanation"] if explain else None}
