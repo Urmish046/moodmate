@@ -59,8 +59,16 @@ def build_densenet121(meta, state=None):
                                meta.get("num_classes", 7), state)
 
 
+def build_enhanced_bilstm(meta, state=None):
+    from src.enhanced_bilstm import EnhancedBiLSTM
+    keys = ("num_classes", "emb_dim", "hidden", "dropout", "pad_idx", "num_heads",
+            "use_attention", "use_residual")
+    return EnhancedBiLSTM(meta["vocab_size"], **{k: meta[k] for k in keys if k in meta})
+
+
 BUILDERS = {"bilstm": build_bilstm, "roberta": build_roberta,
-            "mobilenetv2": build_mobilenetv2, "densenet121": build_densenet121}
+            "mobilenetv2": build_mobilenetv2, "densenet121": build_densenet121,
+            "enhanced_bilstm": build_enhanced_bilstm}
 
 
 def main():

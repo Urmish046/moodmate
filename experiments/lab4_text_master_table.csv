@@ -1,0 +1,4 @@
+model,accuracy,macro_precision,macro_recall,macro_f1,params,latency_ms,weighted_f1,roc_auc_macro,pr_auc_macro
+BiLSTM (Lab 3),0.9322,0.9057,0.9017,0.9035,1.1323,1.237,0.932,0.996,0.9677
+RoBERTa (Lab 3),0.9322,0.9387,0.8684,0.8954,124.6502,9.2039,0.9301,0.9962,0.9751
+Proposed (GloVe BiLSTM+Attn+Res),0.9402,0.8958,0.9314,0.9114,1.4736,3.209,0.9413,0.9978,0.979

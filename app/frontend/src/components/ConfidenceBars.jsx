@@ -1,0 +1,1 @@
+export default function ConfidenceBars({ probabilities = {} }) { return <div className="confidence-list">{Object.entries(probabilities).sort((a,b)=>b[1]-a[1]).map(([name,value])=><div className="confidence-row" key={name}><span>{name}</span><div className="bar-track"><i style={{width:`${Math.max(0,Math.min(1,value))*100}%`}}/></div><b>{(value*100).toFixed(1)}%</b></div>)}</div> }
