@@ -13,6 +13,8 @@ def _cascade():
     global _CASCADE
     if _CASCADE is None:
         import cv2
+        if not hasattr(cv2, "CascadeClassifier"):
+            raise RuntimeError("Face detection needs OpenCV 4.x (OpenCV 5 has no Haar CascadeClassifier). Install: pip install opencv-python-headless==4.10.0.84")
         c = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
         if c.empty():
             raise RuntimeError("Haar cascade file could not be loaded")
