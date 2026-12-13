@@ -27,6 +27,7 @@ def benchmark_data():
     images = sorted(p.name for p in EXPERIMENTS.glob("*.png"))
     return {
         "text_baselines": read_csv(EXPERIMENTS / "lab3_text_baselines.csv"),
+        "text_master": read_csv(EXPERIMENTS / "lab4_text_master_table.csv"),
         "face_baselines": read_csv(EXPERIMENTS / "lab3_baselines_table.csv"),
         "lab3_baselines": read_csv(EXPERIMENTS / "lab3_baselines_table.csv"),
         "text_ablation": read_csv(EXPERIMENTS / "lab4_ablation_table.csv"),
