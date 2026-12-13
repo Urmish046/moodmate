@@ -38,5 +38,13 @@
     "framework": "pytorch",
     "best_val_epoch": 23,
     "best_val_macro_f1": 0.9187
+  },
+  "proposed_face": {
+    "filename": "saved_models/proposed/face/best_model.pt",
+    "params": 7997353,
+    "size_mb": 32.559,
+    "framework": "pytorch",
+    "best_val_epoch": null,
+    "best_val_macro_f1": 0.6556
   }
 }
