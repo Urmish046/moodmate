@@ -30,5 +30,13 @@
     "framework": "pytorch",
     "best_val_epoch": 27,
     "best_val_macro_f1": 0.6611
+  },
+  "enhanced_bilstm": {
+    "filename": "saved_models/proposed/text/enhanced_bilstm_final.pt",
+    "params": 1473551,
+    "size_mb": 5.904,
+    "framework": "pytorch",
+    "best_val_epoch": 23,
+    "best_val_macro_f1": 0.9187
   }
 }
