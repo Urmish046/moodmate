@@ -29,6 +29,25 @@ export default function Benchmarks({ models }) {
       .filter(([, value]) => typeof value === 'number')
       .map(([metric, value]) => ({ metric, value }))
     : []
+  const faceComparison = [
+    data?.proposed_face && {
+      model: 'Proposed Face CNN',
+      accuracy: data.proposed_face.accuracy,
+      precision_macro: data.proposed_face.precision_macro,
+      recall_macro: data.proposed_face.recall_macro,
+      f1_macro: data.proposed_face.f1_macro,
+      precision_weighted: data.proposed_face.precision_weighted,
+      recall_weighted: data.proposed_face.recall_weighted,
+      f1_weighted: data.proposed_face.f1_weighted,
+      roc_auc_macro_ovr: data.proposed_face.roc_auc_macro_ovr,
+      pr_auc_macro: data.proposed_face.pr_auc_macro,
+      params_m: data.proposed_face.params_m,
+      latency_ms_per_sample: data.proposed_face.latency_ms_per_sample,
+    },
+    ...(data?.face_baselines || [])
+      .filter(row => ['mobilenetv2', 'densenet121'].includes(row.model))
+      .map(row => ({ model: label(row.model), ...row })),
+  ].filter(Boolean)
 
   return (
     <main className="page-wrap benchmark-page">
@@ -63,6 +82,11 @@ export default function Benchmarks({ models }) {
             <MetricsTable title="Text baseline results" rows={data.text_baselines} />
             <MetricsTable title="Face baseline results" rows={data.face_baselines} />
           </div>
+        </section>
+
+        <section className="panel benchmark-panel">
+          <div className="section-heading"><div><span className="eyebrow">FACE MODEL COMPARISON</span><h2>Proposed model vs face baselines</h2></div></div>
+          <MetricsTable title="Recorded face test metrics" rows={faceComparison} />
         </section>
 
         <section className="panel benchmark-panel">
