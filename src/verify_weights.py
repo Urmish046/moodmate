@@ -6,6 +6,7 @@ from pathlib import Path
 import torch
 import torch.nn as nn
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # allow `python src/verify_weights.py`
 MANIFEST = Path("saved_models/weights_manifest.json")
 FACE_MODELS = {"mobilenetv2", "densenet121"}
 
@@ -66,9 +67,15 @@ def build_enhanced_bilstm(meta, state=None):
     return EnhancedBiLSTM(meta["vocab_size"], **{k: meta[k] for k in keys if k in meta})
 
 
+def build_proposed_face(meta, state=None):
+    from src.proposed_face_model import build_proposed_face_model
+    return build_proposed_face_model(pretrained=False, **meta["model_cfg"])
+
+
 BUILDERS = {"bilstm": build_bilstm, "roberta": build_roberta,
             "mobilenetv2": build_mobilenetv2, "densenet121": build_densenet121,
-            "enhanced_bilstm": build_enhanced_bilstm}
+            "enhanced_bilstm": build_enhanced_bilstm,
+            "proposed_face": build_proposed_face}
 
 
 def main():
@@ -97,7 +104,7 @@ def main():
                 failed += 1
             print(f"[{'OK' if ok else 'FAIL'}] {name}: {n/1e6:.3f} M params "
                   f"(manifest {info['params']/1e6:.3f} M), {path.stat().st_size/1e6:.1f} MB, "
-                  f"best val epoch {info['best_val_epoch']}")
+                  f"best val epoch {info.get('best_val_epoch', 'n/a')}")
         except Exception as e:
             print(f"[FAIL] {name}: {e}")
             failed += 1
