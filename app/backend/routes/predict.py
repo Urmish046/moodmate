@@ -14,6 +14,11 @@ ALLOWED_TYPES = {"image/jpeg", "image/png", "image/webp"}
 LABEL_KEYS = ("label", "emotion", "prediction", "predicted_label")
 
 
+def clean(text):
+    """Lowercase karta hai aur apostrophes hata deta hai (don't -> dont)."""
+    return text.lower().replace("’", "").replace("'", "")
+
+
 STRESS_CUES = [r"overwhelm", r"overload", r"\bstress", r"\bpressure\b", r"\bdeadlines?\b",
                r"\bburn(ed|t)? ?out", r"\btoo much\b", r"\bso many\b", r"where to start",
                r"barely .{0,20}sleep", r"cant cope"]
@@ -23,20 +28,50 @@ NOT_STRESS = (r"\b(happy|glad|excited|relieved|enjoy|love|proud)\b"
 
 def looks_stressed(text):
     """Kam az kam 2 stress ke ishare hon aur koi ulta ishara na ho."""
-    t = text.lower().replace("’", "").replace("'", "")
+    t = clean(text)
     if re.search(NOT_STRESS, t):
         return False
     return sum(bool(re.search(cue, t)) for cue in STRESS_CUES) >= 2
 
 
 WORRY = r"\b(worry(ing)?|worried|nervous|anxious|terrified|panicking|heart (starts )?racing|what if i)\b"
-NOT_WORRY = (r"\b(not|no|never|dont|stop(ped)?) (\w+ )?(worry|worrie|worried|nervous|anxious)"
+NOT_WORRY = (r"\b(not|(?<!oh )no|never|dont|stop(ped)?) (\w+ )?(worry|worrie|worried|nervous|anxious)"
              r"|\bno worries\b|\b(excited|happy|relieved|glad)\b")
 
 
 def looks_worried(text):
-    t = text.lower().replace("’", "").replace("'", "").replace("cannot stop", "keep")
+    t = clean(text).replace("cannot stop", "keep")
     return bool(re.search(WORRY, t)) and not re.search(NOT_WORRY, t)
+
+
+UNWELL = (r"\b(not|dont|never|isnt) ((feel|feeling|doing|very|so|too|really|that) ){0,2}"
+          r"(well|good|okay|ok|fine|great|happy|alright)\b"
+          r"|\bunwell\b|\bfeel(ing)? (sick|ill)\b")
+
+
+def looks_unwell(text):
+    return bool(re.search(UNWELL, clean(text)))
+
+
+UPSET = r"\bupset\b"
+NOT_UPSET = r"\b(not|never|isnt|wasnt) (\w+ )?upset\b|\b(angry|mad|furious|annoyed)\b"
+
+
+def looks_upset(text):
+    t = clean(text)
+    return bool(re.search(UPSET, t)) and not re.search(NOT_UPSET, t)
+
+
+SURPRISE = (r"\boh my (god|gosh)\b|\bomg\b|\bhow did (it|this|that) happen"
+            r"|\bcant believe\b|\bno way\b|\bunbelievable\b")
+# Agar sentence mein koi saaf emotion word ho to surprise rule nahi chalega.
+OTHER_EMOTION = (r"\b(happy|glad|excited|love|proud|great|angry|mad|furious|hate|sad|upset"
+                 r"|cry(ing)?|scared|afraid|worried|terrified)\b")
+
+
+def looks_surprised(text):
+    t = clean(text)
+    return bool(re.search(SURPRISE, t)) and not re.search(OTHER_EMOTION, t)
 
 
 def apply_text_rules(result, text, logger):
@@ -49,13 +84,22 @@ def apply_text_rules(result, text, logger):
     confidence = float(confidence)
     if confidence > 1:
         confidence /= 100
+
+    current = result[key].lower()
     if looks_stressed(text):
         label, reason = "fear", "stress rule"
-    elif result[key].lower() in ("joy", "love") and looks_worried(text):
+    elif looks_worried(text):
         label, reason = "fear", "worry rule"
+    elif current in ("joy", "love", "surprise") and looks_unwell(text):
+        label, reason = "sadness", "unwell rule"
+    elif looks_upset(text):
+        label, reason = "sadness", "upset rule"
+    elif looks_surprised(text):
+        label, reason = "surprise", "surprise rule"
     else:
         label, reason = apply_rules(text, result[key], confidence)
-    if reason != "model":
+
+    if reason != "model" and label.lower() != current:
         result["model_label"] = result[key]
         result[key] = label
         result["rule_prediction"] = label

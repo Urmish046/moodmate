@@ -7,8 +7,8 @@ const stars = [
 ]
 
 const fireflies = [
-  [132, 302], [184, 341], [234, 292], [322, 358], [408, 306],
-  [476, 350], [564, 294], [624, 342], [706, 307], [756, 364],
+  [132, 302], [184, 341], [234, 292], [286, 324], [322, 358], [366, 283],
+  [408, 306], [448, 338], [476, 350], [528, 318], [564, 294], [624, 342], [706, 307], [756, 364],
 ]
 
 function Star({ x, y, size, kind, index }) {
@@ -42,6 +42,15 @@ function Flower({ x, y, color, delay = 0, droop = false }) {
         <circle className="scene-flower-center" r="3.2" />
       </g>
     </g>
+  </g>
+}
+
+function Sprig({ x, y, flip = false, delay = 0 }) {
+  return <g className="scene-sprig scene-animated" transform={`translate(${x} ${y}) scale(${flip ? -1 : 1} 1)`} style={{ '--scene-delay': `${delay}ms` }}>
+    <path className="scene-sprig-stem" d="M0 40Q-2 20 5 0" />
+    <path className="scene-sprig-leaf" d="M1 31C-16 28-19 17-12 12-1 13 7 21 1 31Z" />
+    <path className="scene-sprig-leaf scene-sprig-leaf-light" d="M3 22C15 17 17 8 12 4 3 7 0 14 3 22Z" />
+    <path className="scene-sprig-leaf" d="M4 12C-7 8-8 1-3-3 4 0 7 6 4 12Z" />
   </g>
 }
 
@@ -144,13 +153,16 @@ function Scene({ mood = 'neutral', children }) {
           <path d="M-15 395C73 346 152 352 222 382c61-29 133-30 205 2 80-47 160-43 240-4 58-27 106-23 151 1v145H-15Z" fill="url(#scene-hill-back)" />
           <path d="M-10 431c92-48 156-40 243-12 82-33 152-19 228 7 93-40 176-35 264-1 44-20 70-17 91-8v91H-10Z" fill="url(#scene-hill-front)" />
 
-          <g className="scene-grass-group">
-            {[[110, 414], [193, 414], [286, 421], [514, 418], [614, 414], [700, 418]].map(([x, y], index) => <g key={`grass-${index}`} transform={`translate(${x} ${y})`}>
+        <g className="scene-grass-group">
+            {[[110, 414], [193, 414], [286, 421], [352, 420], [448, 420], [514, 418], [614, 414], [700, 418]].map(([x, y], index) => <g key={`grass-${index}`} transform={`translate(${x} ${y})`}>
               <g className="scene-grass scene-animated" style={{ '--scene-delay': `${index * 120}ms` }}>
                 <path d="M0 0q-8-17-4-25m5 25q2-19 11-28m-10 28q-1-12-14-18" />
               </g>
             </g>)}
           </g>
+
+          <Sprig x={328} y={411} delay={160} />
+          <Sprig x={470} y={411} flip delay={430} />
 
           <Mushroom x={69} y={405} scale={.8} /><Mushroom x={736} y={410} scale={.66} /><Mushroom x={586} y={429} scale={.48} />
 
@@ -167,6 +179,10 @@ function Scene({ mood = 'neutral', children }) {
 
           <Flower x={95} y={397} color="var(--white)" delay={120} />
           <Flower x={245} y={424} color="var(--scene-flower-yellow)" delay={380} />
+          <Flower x={310} y={416} color="var(--pink-300)" delay={250} />
+          <Flower x={367} y={430} color="var(--white)" delay={720} />
+          <Flower x={432} y={427} color="var(--scene-flower-yellow)" delay={510} />
+          <Flower x={493} y={414} color="var(--pink-300)" delay={930} />
           <Flower x={552} y={415} color="var(--pink-300)" delay={600} />
           <Flower x={714} y={399} color="var(--white)" delay={850} />
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowRight, Brain, Image, MessageSquareText, Sparkles } from 'lucide-react'
 import { analyze } from '../api'
@@ -33,6 +33,7 @@ export default function Analyze({ models, supportShown = false, onSupportShown =
   const [wideLayout, setWideLayout] = useState(() => window.matchMedia('(min-width: 901px)').matches)
   const [desktopGuideTarget, setDesktopGuideTarget] = useState(null)
   const [mobileGuideTarget, setMobileGuideTarget] = useState(null)
+  const [resultGuideTarget, setResultGuideTarget] = useState(null)
   const supportShownRef = useRef(supportShown)
   const previousModality = useRef(modality)
 
@@ -199,13 +200,15 @@ export default function Analyze({ models, supportShown = false, onSupportShown =
       results={results}
       models={models}
       speechVisible={bunnyPhase !== 'mirror'}
-      pointAt={bunnyPhase === 'mirror' ? null : guide.pointAt}
+      pointAt={bunnyPhase === 'mirror' || activeResult ? null : guide.pointAt}
       muted={muted}
       onNextTip={nextTip}
       onToggleMute={onToggleMute}
     />
   </Scene>
-  const guideTarget = wideLayout ? desktopGuideTarget : mobileGuideTarget
+  const guideTarget = activeResult
+    ? resultGuideTarget
+    : wideLayout ? desktopGuideTarget : mobileGuideTarget
 
   return (
     <main className="page-wrap">
@@ -222,7 +225,7 @@ export default function Analyze({ models, supportShown = false, onSupportShown =
         </div>
       </section>
 
-      <div className="analyze-grid">
+      <div className={`analyze-grid ${activeResult ? 'has-result' : ''} ${activeResult && modality === 'face' ? 'face-analysis' : ''}`}>
         <section className="panel input-panel">
           <div className="section-heading">
             <div><span className="eyebrow">01 - INPUT</span><h2>Choose your signal</h2></div>
@@ -263,11 +266,16 @@ export default function Analyze({ models, supportShown = false, onSupportShown =
             {results.length > 1 && <span className="compare-tag">Side by side</span>}
           </div>
           {results.length
-            ? <div className={`result-grid ${results.length === 1 ? 'single' : ''}`} id="xai-view">
-              {results.map(result => <ResultCard key={result.model} result={result} modality={modality} />)}
+            ? <div className="results-with-guide">
+              <div className={`result-grid ${results.length === 1 ? 'single' : ''} ${activeResult ? 'has-guide' : ''}`} id="xai-view">
+                {results.map(result => <Fragment key={result.model}>
+                  <ResultCard result={result} modality={modality} />
+                </Fragment>)}
+                {activeResult && <div className="result-guide-slot" ref={setResultGuideTarget} />}
+              </div>
             </div>
             : <div className="empty-results"><div className="empty-icon"><Sparkles size={22} /></div><b>Your insights will appear here</b><p>Choose an input and available model, then run an analysis.</p><div className="empty-line" /></div>}
-          <div className="desktop-guide-slot" ref={setDesktopGuideTarget} />
+          {!activeResult && <div className="desktop-guide-slot" ref={setDesktopGuideTarget} />}
         </section>
         {guideTarget && createPortal(guideElement, guideTarget)}
       </div>

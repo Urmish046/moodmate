@@ -14,7 +14,23 @@ const particlesFor = mood => {
 
 function BunnyIllustration({ mood, phase }) {
   return (
-    <svg className={`bunny-illustration expression-${mood} pose-${phase}`} viewBox="0 0 220 230" role="img" aria-label={`${BUNNY_NAME} the purple bunny`}>
+    <svg className={`bunny-illustration expression-${mood} pose-${phase}`} viewBox="0 0 220 230" role="img" aria-label={`${BUNNY_NAME} expressing ${mood}`}>
+      <defs>
+        <radialGradient id="mochi-fur-volume" cx="32%" cy="20%" r="85%">
+          <stop offset="0%" stopColor="color-mix(in srgb, var(--bunny-fur) 42%, white)" />
+          <stop offset="58%" stopColor="var(--bunny-fur)" />
+          <stop offset="100%" stopColor="color-mix(in srgb, var(--bunny-fur) 70%, var(--bunny-outline))" />
+        </radialGradient>
+        <radialGradient id="mochi-belly-volume" cx="35%" cy="25%" r="90%">
+          <stop offset="0%" stopColor="white" />
+          <stop offset="72%" stopColor="var(--bunny-light)" />
+          <stop offset="100%" stopColor="color-mix(in srgb, var(--bunny-light) 72%, var(--lav-300))" />
+        </radialGradient>
+        <radialGradient id="mochi-ear-volume" cx="38%" cy="22%" r="90%">
+          <stop offset="0%" stopColor="color-mix(in srgb, var(--bunny-inner) 38%, white)" />
+          <stop offset="100%" stopColor="var(--bunny-inner)" />
+        </radialGradient>
+      </defs>
       <path className="bunny-ear bunny-ear-left" d="M77 107C48 83 38 33 53 17 69 1 91 30 100 91Z" />
       <path className="bunny-ear-inner bunny-ear-inner-left" d="M73 82C58 62 54 33 60 26 69 21 82 49 88 79Z" />
       <path className="bunny-ear bunny-ear-right" d="M126 96c-5-35 8-82 29-84 22-2 27 42 10 78l-17 24Z" />
@@ -26,7 +42,11 @@ function BunnyIllustration({ mood, phase }) {
       <ellipse className="bunny-paw bunny-paw-right" cx="139" cy="216" rx="16" ry="9" />
       <path className="bunny-arm bunny-arm-left" d="M73 164c-20 3-25 22-11 32 9 6 20-1 24-13" />
       <path className="bunny-arm bunny-arm-right" d="M147 164c20 3 25 22 11 32-9 6-20-1-24-13" />
+      <path className="bunny-cross-arm bunny-cross-arm-back" d="M76 169c14-2 23 15 35 19 12 3 21-13 33-18" />
+      <path className="bunny-cross-arm bunny-cross-arm-front" d="M144 174c-13-2-22 13-34 15-12 1-21-12-34-15" />
       <ellipse className="bunny-head" cx="110" cy="119" rx="65" ry="60" />
+      <path className="bunny-volume-glint bunny-head-glint" d="M67 105c7-22 26-35 47-37" />
+      <path className="bunny-volume-glint bunny-body-glint" d="M83 177c7-12 18-18 31-18" />
 
       <path className="bunny-brow bunny-brow-left" d="M72 95q14-9 25 0" />
       <path className="bunny-brow bunny-brow-right" d="M123 95q14-9 25 0" />
@@ -42,11 +62,21 @@ function BunnyIllustration({ mood, phase }) {
       <ellipse className="bunny-cheek bunny-cheek-left" cx="68" cy="142" rx="12" ry="6" />
       <ellipse className="bunny-cheek bunny-cheek-right" cx="152" cy="142" rx="12" ry="6" />
       <path className="bunny-nose" d="M104 132q6-6 12 0l-6 6Z" />
+      <path className="bunny-nose-wrinkle bunny-nose-wrinkle-left" d="m99 132-5-3m5 7-6 1" />
+      <path className="bunny-nose-wrinkle bunny-nose-wrinkle-right" d="m121 132 5-3m-5 7 6 1" />
       <path className="bunny-mouth" d="M110 138v5m0 0q-8 9-14 0m14 0q8 9 14 0" />
+      <path className="bunny-sad-mouth" d="M96 150q14-15 28 0" />
+      <path className="bunny-angry-mouth" d="M98 146q12-8 24 0" />
+      <path className="bunny-disgust-mouth" d="M96 145q7-5 14 0t14-1" />
+      <path className="bunny-joy-mouth" d="M88 139q22 29 44 0-2 22-22 22t-22-22Z" />
+      <path className="bunny-joy-tongue" d="M101 154q9 7 18 0" />
       <ellipse className="bunny-open-mouth" cx="110" cy="149" rx="6" ry="8" />
       <path className="bunny-tear" d="M69 126c-1 7-7 10-5 15 2 5 9 4 10-1 1-4-5-8-5-14Z" />
+      <path className="bunny-joy-sparkle bunny-joy-sparkle-left" d="m83 105 2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5Z" />
+      <path className="bunny-joy-sparkle bunny-joy-sparkle-right" d="m137 105 2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5Z" />
       <text className="bunny-surprise-mark" x="110" y="47">!</text>
       <path className="bunny-steam" d="M56 130q-9-8 0-15m107 15q9-8 0-15" />
+      <path className="bunny-angry-mark" d="M48 83q-8-9 1-17m4 22q-6-10 4-16m112 10q9-9 0-17" />
       <path className="bunny-guide-heart" d="M110 174c-12-11-22 4 0 18 22-14 12-29 0-18Z" />
       <text className="bunny-confused-mark" x="164" y="75">?</text>
       <circle className="bunny-tail" cx="64" cy="193" r="12" />

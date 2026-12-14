@@ -14,7 +14,13 @@ export default function Benchmarks({ models }) {
     getBenchmarks().then(setData).catch(e => setError(e.message))
   }, [])
 
-  const weights = Object.entries(data?.weights || {}).map(([name, item]) => ({
+  const inventory = new Map()
+  Object.entries(data?.weights || {}).forEach(([manifestName, item]) => {
+    const modelName = manifestName === 'proposed_face' ? 'face_proposed' : manifestName
+    // Prefer the registry-shaped key if both legacy and registry names exist.
+    if (!inventory.has(modelName) || manifestName === modelName) inventory.set(modelName, item)
+  })
+  const weights = [...inventory.entries()].map(([name, item]) => ({
     model: label(name),
     parameters: item.params,
     size_mb: item.size_mb,
@@ -48,6 +54,8 @@ export default function Benchmarks({ models }) {
       .filter(row => ['mobilenetv2', 'densenet121'].includes(row.model))
       .map(row => ({ model: label(row.model), ...row })),
   ].filter(Boolean)
+    .sort((a, b) => Number(b.f1_macro || 0) - Number(a.f1_macro || 0))
+    .map((row, index) => ({ rank: index === 0 ? 'Best macro F1' : '', ...row }))
 
   return (
     <main className="page-wrap benchmark-page">
